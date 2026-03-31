@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COS132 ST1 Study Guide</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #17171e;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --accent: #7c6af7;
+    --accent2: #4ec9b0;
+    --accent3: #f9a84d;
+    --accent4: #f26c6c;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --success: #4ec9b0;
+    --warn: #f9a84d;
+    --danger: #f26c6c;
+    --code-bg: #0d0d11;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: .75rem;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .5rem 1.25rem;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all .15s;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { border-left-color: var(--accent); background: var(--surface2); color: var(--text); }
+  .nav-item.done { color: var(--success); }
+  .nav-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+  .nav-item.active .nav-dot { background: var(--accent); border-color: var(--accent); color: white; }
+  .nav-item.done .nav-dot { background: var(--success); border-color: var(--success); color: #0d1f1c; }
+  .progress-bar-wrap { padding: 1rem 1.25rem .5rem; margin-top: auto; border-top: 1px solid var(--border); }
+  .progress-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s; }
+
+  .main { flex: 1; min-width: 0; }
+
+  /* HEADER */
+  .hdr {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .hdr-left h1 { font-size: 18px; font-weight: 600; color: var(--text); }
+  .hdr-left p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: rgba(124,106,247,.15); color: var(--accent); border: 1px solid rgba(124,106,247,.3); }
+  .score-display { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .score-display span { font-weight: 700; color: var(--text); font-size: 16px; }
+
+  /* CONTENT */
+  .content-area { padding: 2rem; max-width: 860px; }
+
+  .topic-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px; background: rgba(124,106,247,.15); color: var(--accent); border: 1px solid rgba(124,106,247,.25); margin-bottom: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+  .topic-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .topic-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.75rem; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.5rem 0 .6rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .explain {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .explain b, .explain strong { color: #c5b9ff; font-weight: 600; }
+  .explain code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; background: var(--code-bg); padding: 2px 6px; border-radius: 4px; color: var(--accent2); border: 1px solid var(--border); }
+  .explain ul, .explain ol { padding-left: 1.5rem; margin: .5rem 0; }
+  .explain li { margin: .3rem 0; }
+  .explain table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: 13px; }
+  .explain th { background: var(--surface2); padding: 6px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--border); }
+  .explain td { padding: 7px 12px; border: 1px solid var(--border); vertical-align: top; }
+  .explain td code { border: none; background: transparent; padding: 0; }
+  .explain tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+
+  .analogy {
+    background: rgba(249,168,77,.07);
+    border-left: 3px solid var(--accent3);
+    border-radius: 0 8px 8px 0;
+    padding: .9rem 1.1rem;
+    font-size: 13.5px;
+    color: var(--text);
+    margin: .75rem 0;
+  }
+  .analogy-label { font-size: 11px; font-weight: 700; color: var(--accent3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #cdd6f4;
+    overflow-x: auto;
+    white-space: pre;
+    margin: .75rem 0;
+    position: relative;
+  }
+  .code-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .cm { color: #6272a4; }
+  .ck { color: #bd93f9; }
+  .ct { color: #8be9fd; }
+  .cs { color: #f1fa8c; }
+  .cn { color: #50fa7b; }
+  .co { color: #ff79c6; }
+
+  .trap {
+    background: rgba(242,108,108,.07);
+    border-left: 3px solid var(--danger);
+    border-radius: 0 8px 8px 0;
+    padding: .9rem 1.1rem;
+    font-size: 13.5px;
+    margin: .75rem 0;
+  }
+  .trap-label { font-size: 11px; font-weight: 700; color: var(--danger); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+
+  .tip {
+    background: rgba(78,201,176,.07);
+    border-left: 3px solid var(--success);
+    border-radius: 0 8px 8px 0;
+    padding: .9rem 1.1rem;
+    font-size: 13.5px;
+    margin: .75rem 0;
+  }
+  .tip-label { font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+
+  /* QUIZ */
+  .quiz-wrap { display: flex; flex-direction: column; gap: 1.25rem; margin-top: .5rem; }
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .quiz-hdr { padding: .9rem 1.1rem; background: var(--surface2); border-bottom: 1px solid var(--border); }
+  .quiz-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 5px; }
+  .quiz-q { font-size: 14.5px; color: var(--text); line-height: 1.5; }
+  .quiz-q code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; color: var(--accent2); border: 1px solid var(--border); }
+  .quiz-opts { padding: .75rem; display: flex; flex-direction: column; gap: 6px; }
+  .opt {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13.5px;
+    cursor: pointer;
+    text-align: left;
+    transition: all .15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .opt:hover:not(:disabled) { background: var(--surface2); border-color: rgba(124,106,247,.4); }
+  .opt-letter { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .opt.correct { background: rgba(78,201,176,.1); border-color: rgba(78,201,176,.5); }
+  .opt.correct .opt-letter { background: var(--success); border-color: var(--success); color: #0d1f1c; }
+  .opt.wrong { background: rgba(242,108,108,.1); border-color: rgba(242,108,108,.5); }
+  .opt.wrong .opt-letter { background: var(--danger); border-color: var(--danger); color: white; }
+  .feedback { padding: .75rem 1.1rem; font-size: 13.5px; line-height: 1.5; border-top: 1px solid var(--border); display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(78,201,176,.07); color: var(--success); }
+  .feedback.no { background: rgba(242,108,108,.07); color: var(--text); }
+  .feedback code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px; }
+
+  /* NAV BUTTONS */
+  .nav-btns { display: flex; gap: 10px; margin-top: 2rem; flex-wrap: wrap; align-items: center; }
+  .btn { padding: 9px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13.5px; cursor: pointer; transition: all .15s; }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+  .btn.primary:hover { opacity: .9; }
+  .btn.ghost { background: transparent; border: 1px solid rgba(124,106,247,.35); color: var(--accent); }
+  .btn.ghost:hover { background: rgba(124,106,247,.08); }
+  .quiz-score-pill { margin-left: auto; font-size: 12px; padding: 5px 12px; border-radius: 20px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  /* DONE SCREEN */
+  .done-screen { text-align: center; padding: 4rem 2rem; }
+  .done-screen .big-score { font-size: 64px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 1rem 0; }
+  .done-screen h2 { font-size: 24px; font-weight: 700; margin-bottom: .5rem; }
+  .done-screen p { color: var(--muted); font-size: 14px; margin-bottom: 2rem; }
+  .stat-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.5rem; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 700; color: var(--accent); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .content-area { padding: 1.25rem; }
+    .hdr { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-title">COS 132 · ST1</div>
+    <div id="nav-items"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>Progress</span><span id="prog-pct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="hdr">
+      <div class="hdr-left">
+        <h1>COS 132 — Semester Test 1</h1>
+        <p>Based on your actual UP lecture notes, tutorials &amp; study units · Starting from absolute zero</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="badge" id="topic-badge">Topic 1 of 11</span>
+        <div class="score-display">Score: <span id="score-display">0</span></div>
+      </div>
+    </div>
+    <div class="content-area" id="content"></div>
+  </div>
+
+</div>
+
+<script>
+const topics = [
+
+/* ─── 0 ─── */
+{
+  tag: "Study Unit 0 & L01 · Logo",
+  title: "Flowcharts & Algorithmic Thinking",
+  sub: "How to think like a computer before you write a single line of code",
+  explain: `Before writing any code, COS132 wants you to <b>think algorithmically</b> — breaking a problem into small, ordered steps a computer can follow.
+
+<b>What is an algorithm?</b><br>
+A set of unambiguous, step-by-step instructions that solves a problem. Your lecturers use the example of a sandwich recipe — you break making a fancy sandwich into exact steps that anyone can follow blindly.
+
+<b>Flowchart symbols your lecturer uses:</b>
+<table>
+<tr><th>Shape</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Rounded rectangle (oval)</td><td>Start / End</td><td>"Start", "End"</td></tr>
+<tr><td>Rectangle</td><td>Process / Action</td><td>"Calculate total", "Print result"</td></tr>
+<tr><td>Diamond</td><td>Decision (yes/no)</td><td>"Is x > 5?"</td></tr>
+<tr><td>Parallelogram</td><td>Input / Output</td><td>"Read mark", "Display grade"</td></tr>
+<tr><td>Rectangle with double lines</td><td>Predefined process (function call)</td><td>"drawSquare()"</td></tr>
+<tr><td>Arrow</td><td>Flow direction</td><td>Points to next step</td></tr>
+</table>
+
+<b>How to trace a flowchart</b> — the most exam-tested skill:<br>
+<ul>
+<li>Start at the Start oval</li>
+<li>Follow the arrows</li>
+<li>At every diamond, evaluate the condition with your specific input value (true/false)</li>
+<li>Take the YES or NO branch accordingly</li>
+<li>Track every variable change as you go</li>
+<li>Write down the output when you hit a print/output box</li>
+</ul>
+
+<b>Pre- and Post-conditions</b> (from Study Unit 0):<br>
+<ul>
+<li><b>Pre-condition:</b> what must be true BEFORE a function runs (e.g. "x must be positive")</li>
+<li><b>Post-condition:</b> what will be true AFTER it runs (e.g. "result contains the square root of x")</li>
+</ul>`,
+  analogy: `Think of an algorithm as giving instructions to someone who is extremely literal and has zero common sense. You can't say "put a bit of butter on the bread" — you have to say EXACTLY how much, where, and with what. That's the level of precision a computer needs.`,
+  code: `Logo
+; A flowchart becomes code.
+; Diamond (decision) → IF or IFELSE
+; Rectangle (process)  → a statement like MAKE or PRINT
+; Predefined process   → a function call like drawSquare
+
+; This Logo code traces like a flowchart:
+MAKE "mark 65
+IF :mark >= 50 [PRINT "Pass]   ; diamond: is mark >= 50?
+                               ; YES → Print "Pass"`,
+  trap: { label: "Exam trap — tracing", text: `They WILL give you a flowchart and ask "what is the output when x = 7?". You must trace it step by step. Don't skip steps. Write down the value of every variable as it changes. Rushing is how people get this wrong.` },
+  tip: `The pre-defined process box (rectangle with double vertical lines on each side) means a function is being called. In C++ this becomes a function call like compute(a, b).`,
+  quizzes: [
+    { q: "In a flowchart, what shape represents a decision (yes/no question)?", opts: ["Rectangle", "Diamond", "Oval", "Parallelogram"], ans: 1, exp: "Diamond = decision/condition. Rectangle = process/action. Oval = start/end. Parallelogram = input/output." },
+    { q: "What is a pre-condition?", opts: ["What happens after the function runs", "What must be true BEFORE the function runs", "The return type of the function", "A comment at the top of the file"], ans: 1, exp: "A pre-condition describes what must be true before calling a function. A post-condition describes what will be true after it returns." },
+    { q: "A predefined process in a flowchart is drawn as:", opts: ["A diamond", "A parallelogram", "A rectangle with double vertical lines on each side", "An arrow with a label"], ans: 2, exp: "The double-lined rectangle (predefined process) represents a function/procedure call — it hides the internal detail." }
+  ]
+},
+
+/* ─── 1 ─── */
+{
+  tag: "Study Unit 1 · L01–L02 · Logo",
+  title: "Logo: Turtle, Variables & Types",
+  sub: "Moving the turtle and storing values — UCBLogo dialect",
+  explain: `<b>Logo</b> is the language you used before C++. It controls a "turtle" on screen that draws by moving.
+
+<b>Your course uses UCBLogo 6.2.</b>
+
+<b>Turtle movement commands:</b>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>FORWARD n</code> or <code>FD n</code></td><td>Move forward n steps</td></tr>
+<tr><td><code>BACK n</code> or <code>BK n</code></td><td>Move backward n steps</td></tr>
+<tr><td><code>RIGHT n</code> or <code>RT n</code></td><td>Turn clockwise n degrees</td></tr>
+<tr><td><code>LEFT n</code> or <code>LT n</code></td><td>Turn anti-clockwise n degrees</td></tr>
+<tr><td><code>HOME</code></td><td>Return turtle to centre, facing up</td></tr>
+<tr><td><code>PENUP</code> / <code>PU</code></td><td>Lift pen — move without drawing</td></tr>
+<tr><td><code>PENDOWN</code> / <code>PD</code></td><td>Put pen down — start drawing</td></tr>
+<tr><td><code>CLEARSCREEN</code> / <code>CS</code></td><td>Clear screen and reset turtle</td></tr>
+</table>
+
+<b>Variables in Logo (from L02):</b><br>
+A variable is a <b>named location in memory</b> used to store data for later use (similar to maths variables like x, y).
+
+Creating a variable: <code>MAKE "variableName value</code><br>
+Using a variable: <code>:variableName</code> (the colon reads the value)<br>
+
+Why the colon? Because <code>FORWARD 1</code> — is <code>1</code> the number or a variable named 1? The colon removes the ambiguity: <code>FORWARD :x</code> clearly means "use the value stored in x".
+
+<b>Logo data types:</b>
+<ul>
+<li><b>Numbers</b> — integers and decimals, e.g. <code>MAKE "x 5</code></li>
+<li><b>Words/Strings</b> — use a quote before the word, e.g. <code>MAKE "name "Alice</code></li>
+<li><b>Boolean</b> — <code>true</code> or <code>false</code></li>
+<li><b>Lists</b> — enclosed in [ ], e.g. <code>[10 20 30]</code></li>
+</ul>
+
+<b>Output</b>: use <code>PRINT</code><br>
+<b>Input</b>: use <code>MAKE "var READWORD</code> (reads a word), <code>READLIST</code> (reads a list), <code>READCHAR</code> (reads a character)`,
+  analogy: `MAKE "x 5 is exactly like writing "x = 5" in maths. The "x" is the label on the box, and 5 is what you put inside it. The colon (:x) is you opening the box and looking at what's inside.`,
+  code: `Logo
+; Creating and using variables
+MAKE "x 5
+MAKE "y 4                ; y = 4
+MAKE "z SQRT :y          ; z = sqrt(4) = 2
+MAKE "r :z + :x          ; r = 2 + 5 = 7
+FORWARD :r               ; move forward 7 steps
+PRINT :r                 ; prints 7
+
+; Input from the user
+(PRINT "Please "enter "your "name:)
+MAKE "name READLIST
+(PRINT "Hello :name)     ; prints Hello [Alice]
+
+; Drawing a square — 4 sides, turn 360/4 = 90 degrees each time
+REPEAT 4 [FORWARD 100 RIGHT 90]
+
+; Drawing a triangle — 3 sides, turn 360/3 = 120 degrees each time
+REPEAT 3 [FORWARD 100 RIGHT 120]`,
+  trap: { label: "Exam trap — colon vs quote", text: `MAKE "x 5 creates the variable (the " is the name). :x uses/reads the variable (the : is the accessor). Getting these mixed up is a very common error. Also: FORWARD 1 (the number 1) vs FORWARD :1 (the variable named 1) — this is why variable names shouldn't start with digits.` },
+  tip: `Exterior angle formula for regular shapes: turning angle = 360 ÷ number of sides. Square: 360÷4=90°. Triangle: 360÷3=120°. Hexagon: 360÷6=60°. This comes up in Logo drawing questions.`,
+  quizzes: [
+    { q: "How do you create a variable called 'score' with value 95 in Logo?", opts: [`MAKE :score 95`, `MAKE "score 95`, `SET "score 95`, `score = 95`], ans: 1, exp: `MAKE "variableName value is the correct syntax. The double-quote before the name is required — it tells Logo this is a name, not a value.` },
+    { q: "How do you USE (read) the value of a variable called 'score' in Logo?", opts: [`"score`, `:score`, `score`, `@score`], ans: 1, exp: `The colon (:) before a name reads the value stored in that variable. Without the colon, Logo would see it as a command name, not a variable.` },
+    { q: "What Logo command draws a hexagon (6 equal sides of 80 steps)?", opts: [`REPEAT 6 [FORWARD 80 RIGHT 60]`, `REPEAT 6 [FORWARD 80 RIGHT 72]`, `REPEAT 6 [FORWARD 80 RIGHT 90]`, `REPEAT 60 [FORWARD 80 RIGHT 6]`], ans: 0, exp: `Exterior angle = 360 ÷ 6 = 60°. So: REPEAT 6 [FORWARD 80 RIGHT 60]. Each turn is 60° and you turn 6 times → total 360° = full rotation.` }
+  ]
+},
+
+/* ─── 2 ─── */
+{
+  tag: "Study Unit 1 · L03–L06 · Logo",
+  title: "Logo: Functions, Conditions & Loops",
+  sub: "TO…END, IF, IFELSE, REPEAT, FOREVER — the full Logo toolkit",
+  explain: `<b>Logo Functions (from L03):</b><br>
+A function is a named collection of statements. You define it with <code>TO</code> and end it with <code>END</code>.
+
+<b>Procedure</b> (does stuff, returns nothing) vs <b>Function</b> (does stuff AND returns a value with OUTPUT)
+
+<b>Logo Selection (from L04):</b><br>
+<ul>
+<li><code>IF &lt;condition&gt; [instructions]</code> — runs only if condition is true</li>
+<li><code>IFELSE &lt;condition&gt; [if-true] [if-false]</code> — one of two paths</li>
+</ul>
+
+Logo relational operators: <code>&gt;</code>, <code>&lt;</code>, <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>!=</code><br>
+Logical operators: <code>AND</code>, <code>OR</code>, <code>NOT</code>
+
+<b>Logo Repetition (from L05):</b><br>
+<ul>
+<li><code>REPEAT n [instructions]</code> — repeat exactly n times</li>
+<li><code>FOREVER [instructions]</code> — repeat forever (use STOP to exit)</li>
+<li><code>STOP</code> — exits the current function/loop</li>
+</ul>
+
+<b>Logo Recursion (from L06):</b><br>
+A function that calls itself. Must have a base case (stopping condition) otherwise it runs forever.
+
+Factorial example: n! = 1 if n=0, or n × (n-1)! if n > 0`,
+  analogy: `TO drawSquare...END is like writing a recipe on a card and giving it a name. Once written, you just say "drawSquare" and it does all those steps. OUTPUT is the recipe handing you back a finished dish — that returned value is the OUTPUT.`,
+  code: `Logo
+; Procedure — no return value (like void in C++)
+TO drawSquare
+  REPEAT 4 [FORWARD 100 RIGHT 90]
+END
+drawSquare   ; call it
+
+; Function — returns a value with OUTPUT
+TO double :n
+  OUTPUT :n * 2
+END
+PRINT double 5   ; prints 10
+
+; IF and IFELSE
+MAKE "mark 75
+IF :mark >= 50 [PRINT "Pass]
+IFELSE :mark >= 75 [PRINT "Distinction] [PRINT "Pass]
+
+; Logical operators
+IFELSE AND (:mark > 40) (:mark < 50) [PRINT "Near miss] [PRINT "Other]
+
+; Recursion — factorial
+TO factorial :n
+  IF :n = 0 [OUTPUT 1]        ; base case — STOP here
+  OUTPUT :n * factorial (:n - 1)  ; recursive case
+END
+PRINT factorial 5   ; 5! = 120`,
+  trap: { label: "Exam trap — recursion base case", text: `Every recursive function MUST have a base case — a condition that stops the recursion. Without it, the function calls itself forever and crashes (stack overflow). In Logo: IF :n = 0 [OUTPUT 1]. In the exam they may ask you to trace recursion — work it out step by step from the inside out.` },
+  tip: `Translation rule: Logo TO function → C++ function declaration+definition. Logo OUTPUT → C++ return. Logo MAKE "x value → C++ int x = value. Logo IF → C++ if. Logo REPEAT → C++ for loop. These translations are tested in L07 and Study Unit 2.`,
+  quizzes: [
+    { q: "What keyword does Logo use to return a value from a function?", opts: ["RETURN", "OUTPUT", "RESULT", "GIVE"], ans: 1, exp: "OUTPUT is Logo's return statement. In C++ this becomes the return keyword." },
+    { q: "What is the Logo syntax for an if-else (two branches)?", opts: ["IF [true-branch] ELSE [false-branch]", "IFELSE <condition> [true] [false]", "IF <condition> [true] IF NOT <condition> [false]", "CHOOSE <condition> [true] [false]"], ans: 1, exp: "IFELSE <condition> [true-branch] [false-branch] is the correct syntax. Both branches are in square brackets." },
+    { q: "A recursive Logo function MUST have a:", opts: ["FOREVER loop", "Base case that stops the recursion", "REPEAT statement", "Parameter named :n"], ans: 1, exp: "Without a base case, a recursive function calls itself endlessly. The base case is the condition that makes the function stop and return without calling itself again." }
+  ]
+},
+
+/* ─── 3 ─── */
+{
+  tag: "Study Unit 2 · L07 · C++",
+  title: "Separation of Concerns & C++ Structure",
+  sub: "Header files, implementation files, the main function — how C++ is organised",
+  explain: `<b>Why separation of concerns?</b> (from L07 & Study Unit 2)<br>
+Programs become easier to read, errors are easier to find, and code can be reused when split into focused pieces.
+
+<b>A simple C++ program always needs:</b>
+<ul>
+<li><b>Preprocessor directives</b>: <code>#include &lt;iostream&gt;</code> — brings in the tools we need</li>
+<li><b>Namespace declaration</b>: <code>using namespace std;</code> — so we can write <code>cout</code> instead of <code>std::cout</code></li>
+<li><b>Main function</b>: <code>int main() { ... return 0; }</code> — the entry point, where the program starts</li>
+</ul>
+
+<b>Multi-file structure (very testable!):</b>
+<ul>
+<li><b>Header file (.h)</b> — contains function <b>declarations</b> (prototypes). What exists and what it expects.</li>
+<li><b>Implementation file (.cpp)</b> — contains function <b>definitions</b>. The actual code that runs.</li>
+<li><b>Main file (main.cpp)</b> — contains the <code>main()</code> function that calls everything</li>
+</ul>
+
+<b>Declaration (prototype):</b> <code>returnType functionName(paramTypes);</code> — note the semicolon!<br>
+<b>Definition (implementation):</b> the full function with a body <code>{ ... }</code>
+
+<b>Coding standards (from Study Unit 2):</b>
+<ul>
+<li>Function comments: describe what it does, pre-conditions, post-conditions</li>
+<li>Meaningful variable names: <code>studentMark</code> not <code>x</code></li>
+<li>Indentation: 4 spaces per level</li>
+<li>One statement per line</li>
+</ul>`,
+  analogy: `Think of .h files as a menu at a restaurant — it lists what's available and the ingredients (parameters). The .cpp files are the kitchen — where the actual cooking (code) happens. The customer (main.cpp) just reads the menu and places an order — they don't need to know how the kitchen works.`,
+  code: `<span class="cm">// myFunctions.h  ← HEADER FILE (declarations)</span>
+<span class="ck">#ifndef</span> MYFUNCTIONS_H
+<span class="ck">#define</span> MYFUNCTIONS_H
+
+<span class="cm">// Function declaration (prototype) — just the signature, ends with ;</span>
+<span class="ct">int</span> add(<span class="ct">int</span> a, <span class="ct">int</span> b);
+<span class="ct">void</span> printGreeting(<span class="ct">string</span> name);
+
+<span class="ck">#endif</span>
+
+<span class="cm">// myFunctions.cpp  ← IMPLEMENTATION FILE (definitions)</span>
+<span class="ck">#include</span> <span class="cs">"myFunctions.h"</span>
+<span class="ck">#include</span> <span class="cs">&lt;iostream&gt;</span>
+<span class="ck">using namespace</span> std;
+
+<span class="ct">int</span> add(<span class="ct">int</span> a, <span class="ct">int</span> b) {
+    <span class="ck">return</span> a + b;          <span class="cm">// definition has a body</span>
+}
+<span class="ct">void</span> printGreeting(<span class="ct">string</span> name) {
+    cout &lt;&lt; <span class="cs">"Hello, "</span> &lt;&lt; name &lt;&lt; endl;
+}
+
+<span class="cm">// main.cpp  ← MAIN FILE</span>
+<span class="ck">#include</span> <span class="cs">"myFunctions.h"</span>
+<span class="ck">#include</span> <span class="cs">&lt;iostream&gt;</span>
+<span class="ck">using namespace</span> std;
+
+<span class="ct">int</span> main() {
+    <span class="ct">int</span> result = add(<span class="cn">3</span>, <span class="cn">5</span>);
+    cout &lt;&lt; result &lt;&lt; endl;   <span class="cm">// prints 8</span>
+    printGreeting(<span class="cs">"Lebo"</span>);    <span class="cm">// prints Hello, Lebo</span>
+    <span class="ck">return</span> <span class="cn">0</span>;                  <span class="cm">// 0 = success</span>
+}`,
+  trap: { label: "Exam trap — declaration vs definition", text: `Declaration ends with a semicolon: int add(int a, int b);  — it's just a promise to the compiler. Definition has a body: int add(int a, int b) { return a + b; }. They test whether you know the difference. Also: #include "myFile.h" uses quotes (your own file) vs #include <iostream> uses angle brackets (system library).` },
+  tip: `return 0 in main() tells the operating system the program finished successfully. Any non-zero value signals an error. This is a convention in C — main() is special.`,
+  quizzes: [
+    { q: "Where do function DECLARATIONS (prototypes) go?", opts: ["In the .cpp file above main()", "In the .h (header) file", "At the bottom of main()", "Inside the function body"], ans: 1, exp: "Declarations go in the .h (header) file. They tell the compiler that a function exists. Definitions (the actual code) go in .cpp files." },
+    { q: "What does 'return 0;' at the end of main() mean?", opts: ["Return the value 0 to cout", "The program finished with 0 errors (success)", "Reset all variables to 0", "Exit the loop 0 times"], ans: 1, exp: "return 0 signals to the OS that the program ran successfully. By convention, 0 = success and non-zero = some error." },
+    { q: "Which include syntax do you use for YOUR OWN header files?", opts: [`#include <myFunctions.h>`, `#include "myFunctions.h"`, `#include myFunctions.h`, `import "myFunctions.h"`], ans: 1, exp: `Angle brackets < > are for system/standard libraries. Double quotes " " are for your own files that are in the same project directory.` }
+  ]
+},
+
+/* ─── 4 ─── */
+{
+  tag: "Study Unit 3 · L08 · C++",
+  title: "Variables, Data Types & cin/cout",
+  sub: "int, double, char, bool, string — storing data and talking to the user",
+  explain: `<b>What is a variable?</b> (from L08 & Study Unit 3)<br>
+A named place in memory where you store a value. Think of it as a <b>labelled box</b> that holds one value at a time.
+
+<b>Declaring:</b> <code>type name;</code> — tells the compiler the type and name<br>
+<b>Initialising:</b> <code>type name = value;</code> — gives it its first value (do this together!)
+
+<b>The 6 types you must know:</b>
+<table>
+<tr><th>Type</th><th>Stores</th><th>Size</th><th>Example</th></tr>
+<tr><td><code>int</code></td><td>Whole numbers</td><td>4 bytes</td><td><code>int age = 18;</code></td></tr>
+<tr><td><code>double</code></td><td>Decimal numbers (high precision)</td><td>8 bytes</td><td><code>double price = 19.99;</code></td></tr>
+<tr><td><code>float</code></td><td>Decimal numbers (less precise)</td><td>4 bytes</td><td><code>float temp = 36.5f;</code></td></tr>
+<tr><td><code>char</code></td><td>ONE character</td><td>1 byte</td><td><code>char grade = 'A';</code></td></tr>
+<tr><td><code>bool</code></td><td>true or false only</td><td>1 byte</td><td><code>bool passed = true;</code></td></tr>
+<tr><td><code>string</code></td><td>Text (sequence of chars)</td><td>varies</td><td><code>string name = "Thabo";</code></td></tr>
+</table>
+
+Note: <code>string</code> requires <code>#include &lt;string&gt;</code>
+
+<b>cout</b> — prints to screen. Arrow points AWAY from you (toward screen): <code>cout &lt;&lt;</code><br>
+<b>cin</b> — reads from keyboard. Arrow points TOWARD your variable: <code>cin &gt;&gt;</code><br>
+<b>endl</b> — moves to the next line (same as <code>"\\n"</code>)
+
+<b>Getting full lines:</b> <code>cin &gt;&gt;</code> stops at a space. Use <code>getline(cin, variable)</code> for full sentences/names with spaces.
+
+<b>Constants:</b> Use <code>const</code> keyword for values that never change:<br>
+<code>const double PI = 3.14159;</code>`,
+  analogy: `cout is your mouth talking to the screen. cin is your ears listening to the keyboard. The << and >> arrows show which direction information flows. cout << x says "send x to the screen". cin >> x says "receive from keyboard and put it in x".`,
+  code: `<span class="ck">#include</span> <span class="cs">&lt;iostream&gt;</span>
+<span class="ck">#include</span> <span class="cs">&lt;string&gt;</span>
+<span class="ck">using namespace</span> std;
+
+<span class="ct">int</span> main() {
+    <span class="cm">// Declaring and initialising</span>
+    <span class="ct">int</span> age = <span class="cn">20</span>;
+    <span class="ct">double</span> mark = <span class="cn">87.5</span>;
+    <span class="ct">char</span> grade = <span class="cs">'A'</span>;       <span class="cm">// SINGLE quotes for char!</span>
+    <span class="ct">bool</span> passed = <span class="ck">true</span>;
+    <span class="ct">string</span> name = <span class="cs">"Amahle"</span>;  <span class="cm">// DOUBLE quotes for string!</span>
+    <span class="ct">const</span> <span class="ct">double</span> PI = <span class="cn">3.14159</span>;  <span class="cm">// constant, cannot change</span>
+
+    <span class="cm">// Output</span>
+    cout &lt;&lt; <span class="cs">"Name: "</span> &lt;&lt; name &lt;&lt; endl;
+    cout &lt;&lt; <span class="cs">"Age: "</span> &lt;&lt; age &lt;&lt; <span class="cs">", Mark: "</span> &lt;&lt; mark &lt;&lt; endl;
+
+    <span class="cm">// Input — single word</span>
+    <span class="ct">int</span> score;
+    cout &lt;&lt; <span class="cs">"Enter your score: "</span>;
+    cin &gt;&gt; score;
+
+    <span class="cm">// Input — full name with spaces</span>
+    <span class="ct">string</span> fullName;
+    cout &lt;&lt; <span class="cs">"Enter full name: "</span>;
+    getline(cin, fullName);   <span class="cm">// reads entire line including spaces</span>
+
+    <span class="ck">return</span> <span class="cn">0</span>;
+}`,
+  trap: { label: "Exam trap — quotes & integer division", text: `char uses SINGLE quotes 'A'. string uses DOUBLE quotes "Alice". Swapping them is a compile error. ALSO: integer division throws away decimals. 7/2 = 3 (not 3.5!) because both are ints. To get 3.5, use 7.0/2 or (double)7/2 or store them as doubles. This is one of the most tested traps in COS132.` },
+  tip: `Quick type selector: counting things (students, items) → int. Money, marks, decimals → double. A single letter or symbol → char. Yes/No, on/off, pass/fail → bool. A name or sentence → string.`,
+  quizzes: [
+    { q: "What is the output of: cout << 9/2;", opts: ["4.5", "4", "5", "4.0"], ans: 1, exp: "9 and 2 are both ints. Integer division drops the decimal part. 9÷2=4.5 → drops .5 → outputs 4. Use 9.0/2 to get 4.5." },
+    { q: "Which declaration is CORRECT for storing the character 'B'?", opts: [`string grade = "B";`, `char grade = "B";`, `char grade = 'B';`, `int grade = B;`], ans: 2, exp: "char stores ONE character and requires SINGLE quotes: char grade = 'B'; Double quotes make it a string, not a char." },
+    { q: "What does getline(cin, name) do that cin >> name does NOT?", opts: ["It reads numbers", "It reads the full line including spaces", "It reads faster", "It initialises the variable first"], ans: 1, exp: "cin >> stops at whitespace, so 'John Smith' would only store 'John'. getline() reads everything until the Enter key, capturing the full name including spaces." }
+  ]
+},
+
+/* ─── 5 ─── */
+{
+  tag: "Study Unit 3 · L09 · C++",
+  title: "Operators",
+  sub: "Arithmetic, relational, logical, increment — and operator precedence (BODMAS)",
+  explain: `<b>Arithmetic operators</b> (from Study Unit 3):
+<table>
+<tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+<tr><td><code>+</code></td><td>Addition</td><td><code>5 + 3</code></td><td>8</td></tr>
+<tr><td><code>-</code></td><td>Subtraction</td><td><code>5 - 3</code></td><td>2</td></tr>
+<tr><td><code>*</code></td><td>Multiplication</td><td><code>5 * 3</code></td><td>15</td></tr>
+<tr><td><code>/</code></td><td>Division (int truncates!)</td><td><code>10 / 3</code></td><td>3 (NOT 3.33)</td></tr>
+<tr><td><code>%</code></td><td>Modulus (remainder)</td><td><code>10 % 3</code></td><td>1</td></tr>
+</table>
+
+<b>Increment / Decrement:</b><br>
+<ul>
+<li><code>i++</code> — POST-increment: use i, THEN add 1</li>
+<li><code>++i</code> — PRE-increment: add 1, THEN use i</li>
+<li><code>i--</code> / <code>--i</code> — same idea but subtracts 1</li>
+</ul>
+
+<b>Compound assignment shortcuts:</b><br>
+<code>i += 5</code> means <code>i = i + 5</code><br>
+<code>i -= 3</code> means <code>i = i - 3</code><br>
+<code>i *= 2</code> means <code>i = i * 2</code><br>
+<code>i /= 4</code> means <code>i = i / 4</code>
+
+<b>Relational operators</b> (give true or false):
+<table>
+<tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>==</code></td><td>Equal to</td><td><code>x == 5</code></td></tr>
+<tr><td><code>!=</code></td><td>Not equal</td><td><code>x != 0</code></td></tr>
+<tr><td><code>&lt;</code></td><td>Less than</td><td><code>age &lt; 18</code></td></tr>
+<tr><td><code>&gt;</code></td><td>Greater than</td><td><code>mark &gt; 75</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>Less than or equal</td><td><code>score &lt;= 100</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>Greater than or equal</td><td><code>age &gt;= 18</code></td></tr>
+</table>
+
+<b>Logical operators</b> (combine conditions):
+<table>
+<tr><th>Operator</th><th>Meaning</th><th>True when</th></tr>
+<tr><td><code>&amp;&amp;</code></td><td>AND</td><td>BOTH conditions are true</td></tr>
+<tr><td><code>||</code></td><td>OR</td><td>AT LEAST ONE is true</td></tr>
+<tr><td><code>!</code></td><td>NOT</td><td>The condition is false</td></tr>
+</table>
+
+<b>Operator precedence (BODMAS applies!):</b> <code>()</code> → <code>*  /  %</code> → <code>+  -</code> → relational → logical → assignment`,
+  analogy: `% (modulus) is just the remainder from primary school. 10 ÷ 3 = 3 remainder 1, so 10 % 3 = 1. Use case: n % 2 == 0 checks if n is even (no remainder when divided by 2). n % 2 == 1 means n is odd. Very useful in loops.`,
+  code: `<span class="ct">int</span> a = <span class="cn">10</span>, b = <span class="cn">3</span>;
+cout &lt;&lt; a + b;    <span class="cm">// 13</span>
+cout &lt;&lt; a / b;    <span class="cm">// 3  ← integer division, drops decimal!</span>
+cout &lt;&lt; a % b;    <span class="cm">// 1  ← remainder of 10÷3</span>
+cout &lt;&lt; <span class="cn">10.0</span> / <span class="cn">3</span>; <span class="cm">// 3.33333 ← use 10.0 to get decimal</span>
+
+<span class="cm">// Post vs pre increment (VERY commonly tested)</span>
+<span class="ct">int</span> i = <span class="cn">5</span>;
+cout &lt;&lt; i++;  <span class="cm">// prints 5, THEN i becomes 6</span>
+cout &lt;&lt; i;    <span class="cm">// now prints 6</span>
+cout &lt;&lt; ++i;  <span class="cm">// i becomes 7 FIRST, prints 7</span>
+
+<span class="cm">// Relational and logical</span>
+<span class="ct">int</span> mark = <span class="cn">72</span>;
+<span class="ct">bool</span> distinction = mark &gt;= <span class="cn">75</span>;           <span class="cm">// false</span>
+<span class="ct">bool</span> passing = (mark &gt;= <span class="cn">50</span>) &amp;&amp; (mark &lt;= <span class="cn">100</span>); <span class="cm">// true</span>
+
+<span class="cm">// Check even: n % 2 == 0</span>
+<span class="ct">int</span> n = <span class="cn">8</span>;
+<span class="ck">if</span> (n % <span class="cn">2</span> == <span class="cn">0</span>) cout &lt;&lt; <span class="cs">"even"</span>; <span class="cm">// prints "even"</span>`,
+  trap: { label: "Exam trap — = vs == and i++ vs ++i", text: `= is ASSIGNMENT (stores a value). == is COMPARISON (tests equality). if (x = 5) always evaluates true (it assigns 5 and that's non-zero). if (x == 5) checks if x equals 5. THIS IS ONE OF THE MOST COMMON BUGS IN C++. Also: int i=3; cout << i++; prints 3 (uses first, then increments). cout << ++i; prints 4 (increments first, then uses). These come up constantly in tests.` },
+  tip: `Short-circuit evaluation: in x && y, if x is false, C++ doesn't even check y (already false). In x || y, if x is true, C++ doesn't check y (already true). This matters when y has side effects or could crash.`,
+  quizzes: [
+    { q: "What does this print?\nint x = 4;\ncout << x++ << endl;\ncout << x << endl;", opts: ["4 then 4", "4 then 5", "5 then 5", "5 then 6"], ans: 1, exp: "x++ uses x (prints 4) and THEN increments. So after the first cout, x is now 5. The second cout prints 5." },
+    { q: "What is 15 % 4?", opts: ["3", "3.75", "4", "1"], ans: 0, exp: "15 ÷ 4 = 3 remainder 3. So 15 % 4 = 3. Modulus always gives the remainder after integer division." },
+    { q: "Which condition checks that a mark is between 50 and 75 (inclusive)?", opts: ["mark > 50 && mark < 75", "mark >= 50 && mark <= 75", "mark >= 50 || mark <= 75", "50 < mark < 75"], ans: 1, exp: "Use >= and <= for inclusive bounds. && means BOTH must be true. The last option (50 < mark < 75) is not valid C++ — it won't work as expected." }
+  ]
+},
+
+/* ─── 6 ─── */
+{
+  tag: "Study Unit 4 · L10 · C++",
+  title: "Functions in C++",
+  sub: "Declaration, definition, call, void, overloading, default parameters",
+  explain: `<b>What is a function?</b> (from L10 & Study Unit 4)<br>
+A named block of code that does one unit of work. Write it once, call it many times. Avoids copy-pasting the same code in 10 places.
+
+<b>Three parts you must know:</b>
+<ul>
+<li><b>Declaration (prototype)</b>: <code>returnType functionName(paramTypes);</code> — in the .h file</li>
+<li><b>Definition (implementation)</b>: the full code in the .cpp file</li>
+<li><b>Call</b>: <code>functionName(arguments);</code> — in main or another function</li>
+</ul>
+
+<b>Return types:</b><br>
+<ul>
+<li><code>int</code>, <code>double</code>, <code>char</code>, etc — function gives back that type of value</li>
+<li><code>void</code> — function does something but gives back NOTHING (procedure)</li>
+</ul>
+
+<b>Function overloading</b> (from L10 & Study Unit 4):<br>
+Same function name, different parameter types. The compiler picks the right one based on what you pass in.
+
+<b>Default parameters</b> (from Study Unit 4):<br>
+<code>void printout(string msg = "hello");</code> — if no argument given, uses "hello".<br>
+⚠️ Default values go in the <b>HEADER FILE</b>, not the .cpp!`,
+  analogy: `A function is like a vending machine. You insert coins (parameters), press a button (call the function), and get a snack (return value). You don't need to know the mechanics inside — you just use it. Function overloading is like a vending machine that accepts different payment types (coins, card, phone tap) and still gives you the snack.`,
+  code: `<span class="cm">// myFunctions.h ← declarations go here</span>
+<span class="ct">int</span> add(<span class="ct">int</span> a, <span class="ct">int</span> b);                  <span class="cm">// returns int</span>
+<span class="ct">void</span> greet(<span class="ct">string</span> name);                <span class="cm">// returns nothing</span>
+<span class="ct">double</span> average(<span class="ct">double</span> a, <span class="ct">double</span> b);
+
+<span class="cm">// Overloaded functions — same name, different types</span>
+<span class="ct">void</span> printout();
+<span class="ct">void</span> printout(<span class="ct">string</span> msg);
+<span class="ct">void</span> printout(<span class="ct">float</span> val);
+
+<span class="cm">// Default parameter (in header file!)</span>
+<span class="ct">void</span> printout(<span class="ct">string</span> msg = <span class="cs">"hello"</span>);
+
+<span class="cm">// myFunctions.cpp ← definitions go here</span>
+<span class="ct">int</span> add(<span class="ct">int</span> a, <span class="ct">int</span> b) {
+    <span class="ck">return</span> a + b;        <span class="cm">// 'return' sends the value back</span>
+}
+<span class="ct">void</span> greet(<span class="ct">string</span> name) {
+    cout &lt;&lt; <span class="cs">"Hello, "</span> &lt;&lt; name &lt;&lt; <span class="cs">"!"</span> &lt;&lt; endl;
+    <span class="cm">// no return needed for void</span>
+}
+<span class="ct">double</span> average(<span class="ct">double</span> a, <span class="ct">double</span> b) {
+    <span class="ck">return</span> (a + b) / <span class="cn">2.0</span>;
+}
+
+<span class="cm">// main.cpp ← calling the functions</span>
+<span class="ct">int</span> result = add(<span class="cn">3</span>, <span class="cn">7</span>);     <span class="cm">// result = 10</span>
+greet(<span class="cs">"Sipho"</span>);              <span class="cm">// prints "Hello, Sipho!"</span>
+cout &lt;&lt; average(<span class="cn">80</span>, <span class="cn">90</span>);    <span class="cm">// prints 85.0</span>
+printout();                   <span class="cm">// uses default → prints "hello"</span>`,
+  trap: { label: "Exam trap — default parameters in header only", text: `Default parameter values ONLY go in the header file (.h), NOT in the .cpp. If you put them in the .cpp, it causes errors. Also: a void function has no return statement (or just return; with no value). If a function is declared to return int, it MUST have return someIntValue; — forgetting this causes undefined behaviour.` },
+  tip: `Overloading rule: functions must differ in the NUMBER or TYPES of parameters. You CANNOT overload based only on return type — int f() and double f() with no parameters is ambiguous and illegal.`,
+  quizzes: [
+    { q: "What return type means a function gives back NOTHING?", opts: ["null", "empty", "void", "int"], ans: 2, exp: "void means the function returns nothing. It still runs code (prints, modifies) but doesn't hand back a value to the caller." },
+    { q: "Where must default parameter values be placed?", opts: ["In the .cpp implementation file", "In the header (.h) file", "In the main() function", "In both .h and .cpp files"], ans: 1, exp: "Default parameter values belong in the header (.h) file only — in the function declaration. Putting them in the .cpp causes errors." },
+    { q: "Which two overloaded functions below are LEGAL?", opts: ["void f(int x) and void f(int y)", "void f(int x) and void f(double x)", "int f() and double f()", "void f(int x) and void f(int x, int x)"], ans: 1, exp: "Overloading requires different parameter TYPES or COUNTS. f(int) vs f(double) — different type → legal. f() vs f() with different return types → illegal. f(int) vs f(int) same params different names → illegal." }
+  ]
+},
+
+/* ─── 7 ─── */
+{
+  tag: "Study Unit 5 · L11–L13 · C++",
+  title: "Selection Statements: if, ternary, switch",
+  sub: "Making decisions, factorisation and translation",
+  explain: `<b>Ternary if</b> (from L11 & Study Unit 5):<br>
+A one-line shortcut for simple if/else:<br>
+<code>&lt;condition&gt; ? &lt;expression_if_true&gt; : &lt;expression_if_false&gt;</code>
+
+Both expressions must evaluate to the <b>same type</b>.
+
+<b>if-statement forms (from L11):</b>
+<ul>
+<li><b>Simple if:</b> runs code only if true</li>
+<li><b>if-else:</b> two paths — one for true, one for false</li>
+<li><b>Nested if:</b> an if inside an if</li>
+<li><b>Chained else-if:</b> multiple conditions tested in order — first true wins, rest are skipped</li>
+</ul>
+
+<b>switch-statement (from L12):</b><br>
+Used when testing one variable against multiple EXACT values. Cleaner than long if/else chains.<br>
+Works with: <code>int</code>, <code>char</code>. Does NOT work with <code>double</code> or <code>float</code>.<br>
+<code>break</code> exits the switch. Without it, execution <b>falls through</b> to the next case.<br>
+<code>default</code> runs if no case matched (like the final else).
+
+<b>Factorisation (from L13 — a UNIQUE COS132 topic):</b><br>
+Removing duplicate code from if/else branches without changing behaviour:
+<ul>
+<li><b>Bottom-factorisation:</b> duplicate code at the END of both branches → move it AFTER the if</li>
+<li><b>Top-factorisation:</b> duplicate code at the START of both branches → move it BEFORE the if (only if it doesn't affect the condition!)</li>
+<li><b>Unnecessary factorisation:</b> same condition tested twice → merge the branches</li>
+<li><b>Condition swapping:</b> swap the true/false branches by negating the condition</li>
+</ul>`,
+  analogy: `switch is like a TV remote. Each case is a channel button. Without break, pressing Channel 2 plays Channel 2, then 3, then 4... until you hit a break or run out of channels. That's fall-through. Factorisation is like noticing two recipes both end with "wash the dishes" — so you write it once at the bottom instead of writing it in both recipes.`,
+  code: `<span class="cm">// Ternary if</span>
+<span class="ct">int</span> a = <span class="cn">7</span>, b = <span class="cn">3</span>;
+<span class="ct">int</span> max = (a &gt; b) ? a : b;     <span class="cm">// max = 7</span>
+<span class="ct">string</span> result = (a &gt; b) ? <span class="cs">"bigger"</span> : <span class="cs">"smaller"</span>;
+
+<span class="cm">// Nested ternary (classify mark)</span>
+<span class="ct">int</span> mark = <span class="cn">68</span>;
+<span class="ct">string</span> grade = (mark &lt; <span class="cn">50</span>) ? <span class="cs">"Fail"</span>
+              : (mark &lt; <span class="cn">75</span>) ? <span class="cs">"Pass"</span>
+              : <span class="cs">"Distinction"</span>;    <span class="cm">// grade = "Pass"</span>
+
+<span class="cm">// Chained else-if</span>
+<span class="ck">if</span> (mark &gt;= <span class="cn">75</span>) cout &lt;&lt; <span class="cs">"Distinction"</span>;
+<span class="ck">else if</span> (mark &gt;= <span class="cn">60</span>) cout &lt;&lt; <span class="cs">"Merit"</span>;
+<span class="ck">else if</span> (mark &gt;= <span class="cn">50</span>) cout &lt;&lt; <span class="cs">"Pass"</span>;
+<span class="ck">else</span> cout &lt;&lt; <span class="cs">"Fail"</span>;
+
+<span class="cm">// switch — checks exact values only</span>
+<span class="ct">int</span> day = <span class="cn">3</span>;
+<span class="ck">switch</span> (day) {
+    <span class="ck">case</span> <span class="cn">1</span>: cout &lt;&lt; <span class="cs">"Monday"</span>;    <span class="ck">break</span>;
+    <span class="ck">case</span> <span class="cn">2</span>: cout &lt;&lt; <span class="cs">"Tuesday"</span>;   <span class="ck">break</span>;
+    <span class="ck">case</span> <span class="cn">3</span>: cout &lt;&lt; <span class="cs">"Wednesday"</span>; <span class="ck">break</span>;
+    <span class="ck">default</span>: cout &lt;&lt; <span class="cs">"Unknown"</span>;
+}  <span class="cm">// prints "Wednesday"</span>
+
+<span class="cm">// Bottom-factorisation example (from L13)</span>
+<span class="cm">// BEFORE:</span>
+<span class="ck">if</span> (x &gt; <span class="cn">100</span>) { cout &lt;&lt; x &lt;&lt; endl; x += <span class="cn">2</span>; }
+<span class="ck">else</span>          { cout &lt;&lt; x + <span class="cn">2</span> &lt;&lt; endl; x += <span class="cn">2</span>; }
+<span class="cm">// AFTER (x+=2 is in both branches → move after):</span>
+<span class="ck">if</span> (x &gt; <span class="cn">100</span>) cout &lt;&lt; x &lt;&lt; endl;
+<span class="ck">else</span>          cout &lt;&lt; x + <span class="cn">2</span> &lt;&lt; endl;
+x += <span class="cn">2</span>;  <span class="cm">// same result, less code</span>`,
+  trap: { label: "Exam trap — missing break in switch + = vs ==", text: `Without break in a case, execution FALLS THROUGH to the next case and keeps running. If case 2 has no break and x=2, it runs case 2 AND case 3 AND case 4. This is tested extensively. Also: if (x = 5) is assignment — always true! if (x == 5) is comparison. One = is an assignment trap.` },
+  tip: `When can you translate if to switch? Only when: (1) you're testing ONE variable, (2) against EXACT values (no ranges like > or <), (3) the variable is int or char (not double/float). If any condition doesn't match, stick with if.`,
+  quizzes: [
+    { q: "What prints if x=2 and break is MISSING from case 2?\nswitch(x){case 1: cout<<'A'; case 2: cout<<'B'; case 3: cout<<'C';}", opts: ["B", "BC", "ABC", "Nothing"], ans: 1, exp: "x=2 matches case 2 → prints B. Without break, falls through to case 3 → prints C. Output is BC. No break = fall-through." },
+    { q: "What is bottom-factorisation?", opts: ["Moving a statement to the bottom of the file", "Moving duplicate statements from the END of both branches to AFTER the if", "Removing the else branch entirely", "Swapping the true and false branches"], ans: 1, exp: "Bottom-factorisation: if the same statement appears at the end of BOTH the true and false branches, it runs regardless of the condition — so pull it out and write it once after the if-statement." },
+    { q: "What does the ternary (mark < 50) ? \"Fail\" : \"Pass\" return when mark = 49?", opts: ["Pass", "Fail", "49", "true"], ans: 1, exp: "mark=49 makes (mark < 50) TRUE. The ternary picks the first value after ?: which is \"Fail\"." }
+  ]
+},
+
+/* ─── 8 ─── */
+{
+  tag: "Study Unit 6 · L14 · C++",
+  title: "for Loops",
+  sub: "Counting loops, nested loops, break and continue",
+  explain: `<b>When to use a for loop:</b> when you KNOW how many times to repeat before the loop starts.
+
+<b>Three parts of a for loop:</b>
+<ol>
+<li><b>Initialization</b>: runs ONCE at the very start. Usually declares and sets the counter.</li>
+<li><b>Condition</b>: checked BEFORE every iteration. If false, loop ends immediately.</li>
+<li><b>Update</b>: runs AFTER every iteration. Usually increments/decrements the counter.</li>
+</ol>
+
+<code>for (initialization; condition; update) { body }</code>
+
+<b>Scope:</b> A variable declared in the initialization (<code>int i = 0</code>) only exists INSIDE the loop.
+
+<b>Nested for loops:</b><br>
+A loop inside a loop. For every ONE step of the outer loop, the inner loop runs ALL the way through from start to finish.
+
+<b>Multiple control variables:</b> you can have two variables in the init and update: <code>for (int i=0, j=10; i&lt;10; i++, j--)</code>
+
+<b>break and continue (from L14 & Study Unit 6):</b>
+<ul>
+<li><code>break</code> — immediately exits the loop entirely</li>
+<li><code>continue</code> — skips the rest of this iteration and goes back to the condition check</li>
+</ul>`,
+  analogy: `for (int i = 0; i < 5; i++) is like a robot that you program to say: "Start counting at 0. Keep going while you're less than 5. After each step, add 1." The robot counts 0, 1, 2, 3, 4 then stops. The UPDATE statement (i++) is what makes the robot take a step forward — forget it and the robot stands still forever (infinite loop!).`,
+  code: `<span class="cm">// Basic: count 0 to 9</span>
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; <span class="cn">10</span>; i++) {
+    cout &lt;&lt; i &lt;&lt; <span class="cs">" "</span>;
+}
+<span class="cm">// Output: 0 1 2 3 4 5 6 7 8 9</span>
+
+<span class="cm">// Count down from 10 to 1</span>
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">10</span>; i &gt;= <span class="cn">1</span>; i--) {
+    cout &lt;&lt; i &lt;&lt; <span class="cs">" "</span>;
+}
+<span class="cm">// Output: 10 9 8 7 6 5 4 3 2 1</span>
+
+<span class="cm">// Count by 2s using compound assignment</span>
+<span class="ct">int</span> i = <span class="cn">10</span>;
+<span class="ck">for</span> (i; i &gt;= <span class="cn">1</span>; i -= <span class="cn">2</span>) {
+    cout &lt;&lt; i &lt;&lt; <span class="cs">" "</span>;
+}
+<span class="cm">// Output: 10 8 6 4 2</span>
+
+<span class="cm">// Nested loop — 3x3 grid of stars</span>
+<span class="ck">for</span> (<span class="ct">int</span> row = <span class="cn">1</span>; row &lt;= <span class="cn">3</span>; row++) {      <span class="cm">// outer: 3 rows</span>
+    <span class="ck">for</span> (<span class="ct">int</span> col = <span class="cn">1</span>; col &lt;= <span class="cn">3</span>; col++) {  <span class="cm">// inner: 3 cols per row</span>
+        cout &lt;&lt; <span class="cs">"* "</span>;
+    }
+    cout &lt;&lt; endl;  <span class="cm">// new line after each row</span>
+}
+<span class="cm">// * * *</span>
+<span class="cm">// * * *</span>
+<span class="cm">// * * *</span>
+
+<span class="cm">// break — exit loop early</span>
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; <span class="cn">10</span>; i++) {
+    <span class="ck">if</span> (i == <span class="cn">5</span>) <span class="ck">break</span>;  <span class="cm">// stops when i=5</span>
+    cout &lt;&lt; i;           <span class="cm">// prints 0 1 2 3 4</span>
+}`,
+  trap: { label: "Exam trap — off-by-one error", text: `i < 10 runs 10 times (i = 0,1,2,...,9). i <= 10 runs 11 times (i = 0,1,...,10). Getting the boundary wrong by 1 is called an off-by-one error — very common in exams. Always mentally check the FIRST iteration (does the condition hold?) and the LAST iteration (when does it stop?). Also: a variable declared as int i inside the for loop cannot be used after the loop — it's out of scope.` },
+  tip: `Calculating nested loop iterations: outer runs M times, inner runs N times → total iterations = M × N. A 3×3 nested loop = 9 total inner loop iterations.`,
+  quizzes: [
+    { q: "How many times does this loop run?\nfor (int i = 1; i <= 5; i++)", opts: ["4 times", "5 times", "6 times", "Infinite"], ans: 1, exp: "i starts at 1, condition i<=5: runs for i=1,2,3,4,5 — that's 5 times. When i becomes 6, condition 6<=5 is false and the loop stops." },
+    { q: "What does 'break' do inside a loop?", opts: ["Skips the current iteration and goes to the next one", "Immediately exits the loop entirely", "Resets the loop counter to 0", "Pauses the loop"], ans: 1, exp: "break exits the loop immediately — no more iterations. The program continues with whatever comes after the loop's closing brace." },
+    { q: "A nested for loop has outer running 4 times and inner running 3 times. How many total times does the inner loop body execute?", opts: ["7", "12", "4", "3"], ans: 1, exp: "For every 1 outer loop iteration, the inner loop runs all 3 times. Total = 4 × 3 = 12 executions of the inner body." }
+  ]
+},
+
+/* ─── 9 ─── */
+{
+  tag: "Study Unit 6 · L15–L16 · C++",
+  title: "while and do-while Loops",
+  sub: "Pre-test vs post-test loops — when you don't know the count in advance",
+  explain: `<b>while loop</b> (from L15 & Study Unit 6):<br>
+A <b>pre-test</b> loop — the condition is checked BEFORE the body runs. If false from the start, the body runs <b>0 times</b>.
+
+<code>while (condition) { body }</code>
+
+Use when: you don't know how many iterations, and you might need zero iterations.
+
+<b>do-while loop</b> (from L16 & Study Unit 6):<br>
+A <b>post-test</b> loop — the body runs FIRST, THEN the condition is checked. The body ALWAYS runs at least once, no matter what.
+
+<code>do { body } while (condition);</code> ← NOTE: semicolon after closing )!
+
+Use when: you need the code to run at least once (e.g. asking user for valid input).
+
+<b>Sentinel-controlled loops:</b> Read a value BEFORE the loop, check it in the condition, re-read at the END of the body.
+
+<b>Translation between loops (from Study Unit 6):</b> Any for loop can be written as a while loop and vice versa. You'll be asked to translate between them.`,
+  analogy: `while is checking if it's raining BEFORE going outside — if it's raining from the start, you don't go at all. do-while is running outside first, THEN checking if it's raining. Either way, you went outside at least once. This is why do-while is perfect for input validation — you always ask the user at least once.`,
+  code: `<span class="cm">// while loop — pre-test</span>
+<span class="ct">int</span> i = <span class="cn">0</span>;
+<span class="ck">while</span> (i &lt; <span class="cn">3</span>) {
+    cout &lt;&lt; i &lt;&lt; endl;
+    i++;           <span class="cm">// MUST update, or infinite loop!</span>
+}
+<span class="cm">// Output: 0  1  2</span>
+
+<span class="cm">// Condition false from start — runs 0 times</span>
+<span class="ct">int</span> x = <span class="cn">5</span>;
+<span class="ck">while</span> (x &lt; <span class="cn">3</span>) {
+    cout &lt;&lt; x;  <span class="cm">// never runs</span>
+}
+
+<span class="cm">// Sentinel-controlled while (read unknown number of values)</span>
+<span class="ct">int</span> value;
+cin &gt;&gt; value;
+<span class="ck">while</span> (value != <span class="cn">-1</span>) {  <span class="cm">// -1 is the sentinel (stop signal)</span>
+    cout &lt;&lt; value &lt;&lt; endl;
+    cin &gt;&gt; value;    <span class="cm">// re-read at END of loop body</span>
+}
+
+<span class="cm">// do-while — post-test — runs at least once</span>
+<span class="ct">int</span> num;
+<span class="ck">do</span> {
+    cout &lt;&lt; <span class="cs">"Enter a number between 1 and 10: "</span>;
+    cin &gt;&gt; num;
+    <span class="ck">if</span> (num &lt; <span class="cn">1</span> || num &gt; <span class="cn">10</span>)
+        cout &lt;&lt; <span class="cs">"Invalid! Try again."</span> &lt;&lt; endl;
+} <span class="ck">while</span> (num &lt; <span class="cn">1</span> || num &gt; <span class="cn">10</span>);  <span class="cm">// ← SEMICOLON HERE!</span>
+
+<span class="cm">// Translating for → while (equivalent)</span>
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; <span class="cn">5</span>; i++) cout &lt;&lt; i;
+<span class="cm">// Same as:</span>
+<span class="ct">int</span> i = <span class="cn">0</span>;          <span class="cm">// init moved before</span>
+<span class="ck">while</span> (i &lt; <span class="cn">5</span>) {     <span class="cm">// condition stays</span>
+    cout &lt;&lt; i;
+    i++;            <span class="cm">// update moved inside body</span>
+}`,
+  trap: { label: "Exam trap — missing update = infinite loop + missing semicolon", text: `If you forget to update the variable inside the loop (i++ etc.), the condition never becomes false and the loop runs forever — this is an infinite loop. Also: do { ... } while(condition); REQUIRES a semicolon after the closing ) — missing it is a syntax error. Tests love to ask what happens when x=5 and while(x<3) — answer: runs 0 times (pre-test, condition fails immediately).` },
+  tip: `Rule of thumb from your lecturers: use for when you know the count before entering the loop. Use while when you don't know the count (or might need 0 iterations). Use do-while when you need "at least once" (input validation is the classic example).`,
+  quizzes: [
+    { q: "int i=5; while(i<3){cout<<i;} — what does this print?", opts: ["5", "Nothing (runs 0 times)", "Infinite loop", "3"], ans: 1, exp: "while is a pre-test loop. It checks i<3 FIRST. Since 5<3 is false from the start, the body NEVER runs. Output: nothing." },
+    { q: "int i=5; do{cout<<i;}while(i<3); — what does this print?", opts: ["Nothing", "5 (runs exactly once)", "Infinite loop", "3"], ans: 1, exp: "do-while runs the body FIRST, then checks. Body runs once → prints 5. Then checks 5<3 (false) → stops. Prints exactly: 5." },
+    { q: "What is a sentinel value in a while loop?", opts: ["The initial value of the counter", "A special value that signals 'stop reading input'", "The maximum number of iterations", "The update expression"], ans: 1, exp: "A sentinel is a special value (like -1, 0, or 'Q') that the user enters to signal they want to stop. The loop keeps reading until it sees this sentinel." }
+  ]
+},
+
+/* ─── 10 ─── */
+{
+  tag: "Study Unit 6 · L17 · C++",
+  title: "Coding Patterns",
+  sub: "The 8 standard plans — these are the building blocks of every program",
+  explain: `<b>Coding patterns</b> (from L17 & Study Unit 6) are standard, reusable solutions to common programming problems. Your lecturer calls them "programming plans".
+
+<b>The 8 patterns you must know:</b>
+
+<b>A. Read known number of values:</b> Use a <code>for</code> loop. You know how many times to repeat before you start.
+
+<b>B. Read number of values first:</b> Read the count with <code>cin</code>, then loop that many times.
+
+<b>C. Read unknown number of values:</b> Read one value before the loop, check in the condition, re-read at end of body (sentinel-controlled while).
+
+<b>D. Read value until valid:</b> Use <code>do-while</code> — ask at least once, keep asking until valid input received.
+
+<b>E. Count values:</b> Start a counter at 0. Inside the loop, increment it when a condition is met.
+
+<b>F. Accumulate values (sum):</b> Start sum at 0. Inside the loop, add each new value to sum.
+
+<b>G. Find largest / smallest:</b> Set largest = first value. Loop through the rest, update largest if you find something bigger.
+
+<b>H. Search for a value:</b> Loop through values. When found, record it and break out (or set a flag).`,
+  analogy: `These patterns are like cooking techniques. Once you know how to sauté, reduce, and deglaze — you can make thousands of dishes by combining them. Once you know these 8 patterns, you can build almost any C++ program by combining them.`,
+  code: `<span class="cm">// A. Known count — use for</span>
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; numberOfValues; i++) {
+    cin &gt;&gt; value;
+    <span class="cm">// process value...</span>
+}
+
+<span class="cm">// B. Read count first</span>
+cin &gt;&gt; n;
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; n; i++) { cin &gt;&gt; value; }
+
+<span class="cm">// C. Unknown count — sentinel while</span>
+cin &gt;&gt; value;
+<span class="ck">while</span> (value != <span class="cn">-1</span>) {  <span class="cm">// -1 is the sentinel</span>
+    <span class="cm">// process...</span>
+    cin &gt;&gt; value;
+}
+
+<span class="cm">// D. Validate input — do-while</span>
+<span class="ck">do</span> {
+    cout &lt;&lt; <span class="cs">"Enter 1–10: "</span>;
+    cin &gt;&gt; value;
+} <span class="ck">while</span> (value &lt; <span class="cn">1</span> || value &gt; <span class="cn">10</span>);
+
+<span class="cm">// E. Count how many are > 50</span>
+<span class="ct">int</span> count = <span class="cn">0</span>;
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; n; i++) {
+    cin &gt;&gt; value;
+    <span class="ck">if</span> (value &gt; <span class="cn">50</span>) count++;
+}
+
+<span class="cm">// F. Accumulate (sum)</span>
+<span class="ct">double</span> sum = <span class="cn">0</span>;
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">0</span>; i &lt; n; i++) {
+    cin &gt;&gt; value;
+    sum = sum + value;  <span class="cm">// or: sum += value;</span>
+}
+cout &lt;&lt; <span class="cs">"Sum: "</span> &lt;&lt; sum;
+
+<span class="cm">// G. Find largest</span>
+cin &gt;&gt; largest;  <span class="cm">// start with first value</span>
+<span class="ck">for</span> (<span class="ct">int</span> i = <span class="cn">1</span>; i &lt; n; i++) {
+    cin &gt;&gt; value;
+    <span class="ck">if</span> (value &gt; largest) largest = value;
+}`,
+  trap: { label: "Exam trap — initialising sum and largest", text: `For accumulation (F), ALWAYS initialise sum = 0 before the loop. For finding largest (G), initialise largest with the FIRST value you read (not 0!) because if all values are negative, 0 would incorrectly be the "largest". For counting (E), always initialise count = 0 before the loop.` },
+  tip: `In COS132 exams, they often give you a scenario and ask you to write the code. Recognise which pattern(s) apply: "read marks and find the average" = B (read count first) + F (accumulate) + calculate after loop. "Keep asking until valid" = D (do-while validation).`,
+  quizzes: [
+    { q: "Which pattern do you use when you want to keep asking a user for input until they enter a valid value?", opts: ["A — for loop with known count", "B — read count first", "D — do-while validation", "C — sentinel while"], ans: 2, exp: "Pattern D (do-while validation) always runs at least once and keeps looping while the value is invalid. Perfect for 'enter a number between 1 and 10' style prompts." },
+    { q: "To find the sum of 5 numbers entered by the user, you initialise 'sum' to:", opts: ["1", "5", "0", "The first number entered"], ans: 2, exp: "sum must start at 0 (Pattern F: Accumulate). Adding to 0 gives the correct total. Starting at any other value would give a wrong answer." },
+    { q: "Which loop type is most natural for pattern C (unknown number of values)?", opts: ["for loop", "do-while loop", "Sentinel-controlled while loop", "Nested for loop"], ans: 2, exp: "Sentinel-controlled while: read first value before the loop, check it in the while condition, process it in the body, read the next value at the END of the body. Loop stops when the sentinel value is entered." }
+  ]
+}
+
+];
+
+/* ─── STATE ─── */
+let current = 0;
+let quizScores = {};  // topicIndex → {answered, correct}
+let topicDone = new Set();
+
+function totalCorrect() {
+  return Object.values(quizScores).reduce((a,b) => a + b.correct, 0);
+}
+function totalAnswered() {
+  return Object.values(quizScores).reduce((a,b) => a + b.answered, 0);
+}
+
+/* ─── RENDER ─── */
+function renderNav() {
+  const nav = document.getElementById('nav-items');
+  nav.innerHTML = topics.map((t, i) => {
+    let cls = '';
+    if (i === current) cls = 'active';
+    else if (topicDone.has(i)) cls = 'done';
+    const icon = topicDone.has(i) ? '✓' : (i + 1);
+    return `<div class="nav-item ${cls}" onclick="goTo(${i})">
+      <span class="nav-dot">${icon}</span>
+      <span style="line-height:1.3">${t.title}</span>
+    </div>`;
+  }).join('');
+  const pct = Math.round((topicDone.size / topics.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('topic-badge').textContent = `Topic ${current+1} of ${topics.length}`;
+  document.getElementById('score-display').textContent = totalCorrect() + '/' + totalAnswered();
+}
+
+function renderTopic() {
+  const t = topics[current];
+  const isLast = current === topics.length - 1;
+
+  // Build quizzes HTML
+  const quizzesHtml = t.quizzes.map((q, qi) => {
+    const key = `${current}-${qi}`;
+    const answered = quizScores[key];
+    const optsHtml = q.opts.map((o, oi) => {
+      let cls = '';
+      if (answered) {
+        if (oi === q.ans) cls = 'correct';
+        else if (oi === answered.chosen && oi !== q.ans) cls = 'wrong';
+      }
+      const letter = String.fromCharCode(65 + oi);
+      return `<button class="opt ${cls}" onclick="answer(${qi}, ${oi})" ${answered ? 'disabled' : ''}>
+        <span class="opt-letter">${letter}</span>
+        <span>${o}</span>
+      </button>`;
+    }).join('');
+    const fb = answered
+      ? `<div class="feedback show ${answered.correct ? 'ok' : 'no'}">
+          <strong>${answered.correct ? '✓ Correct!' : '✗ Not quite.'}</strong> ${q.exp}
+         </div>`
+      : `<div class="feedback"></div>`;
+    const qText = q.q.replace(/\n/g, '<br>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    return `<div class="quiz-card" id="qcard-${qi}">
+      <div class="quiz-hdr">
+        <div class="quiz-num">Question ${qi+1} of ${t.quizzes.length}</div>
+        <div class="quiz-q">${qText}</div>
+      </div>
+      <div class="quiz-opts">${optsHtml}</div>
+      ${fb}
+    </div>`;
+  }).join('');
+
+  const score = quizScores;
+  const topicScoreKeys = t.quizzes.map((_, qi) => `${current}-${qi}`);
+  const topicCorrect = topicScoreKeys.filter(k => score[k] && score[k].correct).length;
+  const topicAnswered = topicScoreKeys.filter(k => score[k]).length;
+  const pillText = topicAnswered > 0 ? `${topicCorrect}/${topicAnswered} correct` : 'not started';
+
+  document.getElementById('content').innerHTML = `
+    <div>
+      <div class="topic-tag">${t.tag}</div>
+      <div class="topic-title">${t.title}</div>
+      <div class="topic-sub">${t.sub}</div>
+
+      <div class="section-label">What it is and how it works</div>
+      <div class="explain">${t.explain}</div>
+
+      <div class="analogy"><div class="analogy-label">🧠 Think of it like this</div>${t.analogy}</div>
+
+      <div class="section-label">Code example</div>
+      <div class="code-block">${t.code}</div>
+
+      <div class="trap"><div class="trap-label">⚠ ${t.trap.label}</div>${t.trap.text}</div>
+      <div class="tip"><div class="tip-label">✓ Quick tip</div>${t.tip}</div>
+
+      <div class="section-label">Quiz yourself</div>
+      <div class="quiz-wrap">${quizzesHtml}</div>
+
+      <div class="nav-btns">
+        ${current > 0 ? `<button class="btn" onclick="prev()">← Back</button>` : ''}
+        <button class="btn primary" onclick="next()">${isLast ? 'See results 🎉' : 'Next topic →'}</button>
+        <button class="btn ghost" onclick="sendPrompt && sendPrompt('Quiz me harder on: ${t.title} for COS132 ST1')">More questions ↗</button>
+        <span class="quiz-score-pill">${pillText}</span>
+      </div>
+    </div>
+  `;
+  renderNav();
+}
+
+function answer(qi, chosen) {
+  const t = topics[current];
+  const q = t.quizzes[qi];
+  const key = `${current}-${qi}`;
+  if (quizScores[key]) return;
+  const correct = chosen === q.ans;
+  quizScores[key] = { chosen, correct, answered: 1 };
+
+  const card = document.getElementById(`qcard-${qi}`);
+  const btns = card.querySelectorAll('.opt');
+  btns.forEach((b, oi) => {
+    b.disabled = true;
+    if (oi === q.ans) b.classList.add('correct');
+    else if (oi === chosen && !correct) b.classList.add('wrong');
+  });
+  const fb = card.querySelector('.feedback');
+  fb.className = `feedback show ${correct ? 'ok' : 'no'}`;
+  fb.innerHTML = `<strong>${correct ? '✓ Correct!' : '✗ Not quite.'}</strong> ${q.exp}`;
+
+  // Check if all quizzes on this topic are done
+  const all = t.quizzes.every((_, i) => quizScores[`${current}-${i}`]);
+  if (all) topicDone.add(current);
+  renderNav();
+}
+
+function next() {
+  topicDone.add(current);
+  if (current < topics.length - 1) {
+    current++;
+    renderTopic();
+    window.scrollTo(0, 0);
+  } else {
+    showDone();
+  }
+}
+function prev() {
+  if (current > 0) { current--; renderTopic(); window.scrollTo(0,0); }
+}
+function goTo(i) { current = i; renderTopic(); window.scrollTo(0,0); }
+
+function showDone() {
+  const correct = totalCorrect();
+  const answered = totalAnswered();
+  const total = topics.reduce((a, t) => a + t.quizzes.length, 0);
+  const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  document.getElementById('content').innerHTML = `
+    <div class="done-screen">
+      <div style="font-size:48px">🎯</div>
+      <h2>You've covered all 11 topics!</h2>
+      <div class="big-score">${pct}%</div>
+      <p>Quiz score: ${correct} correct out of ${answered} questions answered</p>
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-num">${topics.length}</div><div class="stat-lbl">Topics covered</div></div>
+        <div class="stat-card"><div class="stat-num">${correct}</div><div class="stat-lbl">Correct answers</div></div>
+        <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-lbl">Total questions</div></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:1.5rem">
+        <button class="btn" onclick="current=0;renderTopic()">Review from start</button>
+        <button class="btn primary" onclick="sendPrompt && sendPrompt('Give me a full mock COS132 ST1 exam with 15 questions covering Logo, C++ variables, operators, functions, if/else, switch, factorisation, for loops, while loops, do-while loops, and coding patterns')">Full mock exam ↗</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-pct').textContent = '100%';
+}
+
+renderTopic();
+</script>
+</body>
+</html>
